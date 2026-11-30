@@ -25,9 +25,9 @@ public enum ImportType {
                 Files.createDirectories(path.getParent());
                 Files.createFile(path);
                 HttpRequest request = HttpRequest
-                        .newBuilder(new URI("https://adventofcode.com/2025/day/" + day + "/input"))
+                        .newBuilder(new URI("https://adventofcode.com/2026/day/" + day + "/input"))
                         .header("User-Agent",
-                                "coehlrich-AOC-Input-Downloader (https://github.com/coehlrich/adventofcode-year2025/)")
+                                "coehlrich-AOC-Input-Downloader (https://github.com/coehlrich/adventofcode-year2026/)")
                         .header("Cookie", "session=" + string)
                         .build();
                 Util.HTTP_CLIENT.send(request, BodyHandlers.ofFile(path));
