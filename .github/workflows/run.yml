@@ -36,9 +36,8 @@ jobs:
       uses: gradle/actions/setup-gradle@v6
       with:
         cache-provider: basic
-        add-job-summary: never
     - name: Run day ${{ inputs.day }}
       env:
         DAY: ${{ inputs.day }}
-        SESSION: ${{ secrets.session }}
-      run: ./gradlew run --args="--day $DAY --input-type session --input $SESSION"
+        INPUT: ${{ secrets.SESSION }}
+      run: ./gradlew run --args="--day $DAY --input-type session --input-env"
