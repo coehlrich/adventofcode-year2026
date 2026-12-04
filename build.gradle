@@ -7,8 +7,7 @@
  */
 
 plugins {
-    // Apply the java-library plugin for API and implementation separation.
-    id 'java'
+    id 'application'
 }
 
 repositories {
@@ -25,4 +24,8 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
     }
+}
+
+application {
+    mainClass = 'com.coehlrich.adventofcode.Main'
 }
