@@ -21,7 +21,7 @@ public class Main implements Day {
                     indexes.add(i);
                 }
             }
-            int length = 0;
+            int length = 1;
             while (!checkPart1(length, line, indexes)) {
                 length++;
             }
