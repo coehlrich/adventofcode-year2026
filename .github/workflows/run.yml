@@ -36,6 +36,7 @@ jobs:
       uses: gradle/actions/setup-gradle@v6
       with:
         cache-provider: basic
+        add-job-summary: never
     - name: Run day ${{ inputs.day }}
       env:
         DAY: ${{ inputs.day }}
