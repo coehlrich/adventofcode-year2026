@@ -15,19 +15,23 @@ public class Main implements Day {
         int part1 = 0;
         String[] lines = input.lines().toArray(String[]::new);
         for (String line : lines) {
-            IntList indexes = new IntArrayList();
-            for (int i = 0; i < line.length(); i++) {
-                if (line.charAt(i) != '?') {
-                    indexes.add(i);
-                }
-            }
-            int length = 1;
-            while (!checkPart1(length, line, indexes)) {
-                length++;
-            }
-            part1 += length;
+            part1 += solve(line);
         }
-        return new Result(part1, 0);
+        return new Result(part1, solve(input.replace("\n", "")));
+    }
+
+    public int solve(String line) {
+        IntList indexes = new IntArrayList();
+        for (int i = 0; i < line.length(); i++) {
+            if (line.charAt(i) != '?') {
+                indexes.add(i);
+            }
+        }
+        int length = 1;
+        while (!checkPart1(length, line, indexes)) {
+            length++;
+        }
+        return length;
     }
 
     public boolean checkPart1(int length, String line, IntList indexes) {
