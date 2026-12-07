@@ -20,4 +20,8 @@ public record Point2(int x, int y) {
     public Point2 multiply(int value) {
         return new Point2(x * value, y * value);
     }
+
+    public Point2 divide(int value) {
+        return new Point2(x / value, y / value);
+    }
 }
