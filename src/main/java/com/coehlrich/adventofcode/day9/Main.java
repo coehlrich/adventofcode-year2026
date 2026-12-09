@@ -85,12 +85,12 @@ public class Main implements Day {
             }
         }
 
-        changed = false;
+        changed = true;
         boolean missing = true;
         Map<Point2, String> exits = new HashMap<>();
         int allowedCombinations = 1;
         Set<Point2> tested = new HashSet<>();
-        while (missing) {
+        while (changed) {
             changed = false;
             missing = false;
             for (int y = 0; y < grid.length; y++) {
@@ -133,16 +133,20 @@ public class Main implements Day {
 //                            exitCount = total.exitCount;
 //                            area = total.area;
 //                        }
-                        if (tested.contains(new Point2(x, y)) || allowedCombinations == 1 && thisExits.size() > 2) {
+                        if (tested.contains(new Point2(x, y))) {
                             missing = true;
                             continue;
                         }
                         System.out.println(area.size());
-                        bruteForce(new ArrayList<>(area), 0, otherAreas, allowedCombinations, thisExits, 1, area, grid);
-                        if (success != null) {
+                        Set<Map<Point2, Tile>> solutions = new HashSet<>();
+                        bruteForce(new ArrayList<>(area), 0, otherAreas, allowedCombinations, thisExits, 1, area, solutions, grid);
+                        if (solutions.size() == 1) {
                             System.out.println("success");
                             System.out.println(area.size());
-                            grid = success;
+                            Map<Point2, Tile> solution = solutions.iterator().next();
+                            for (Map.Entry<Point2, Tile> tile : solution.entrySet()) {
+                                grid[tile.getKey().y()][tile.getKey().x()] = tile.getValue();
+                            }
                             changed = true;
                             success = null;
                         } else {
@@ -246,6 +250,7 @@ public class Main implements Day {
             System.out.println();
         }
 
+        System.out.print("\u001b[49m");
         System.out.println("\n\n\n\n\n\n");
         System.out.println(text);
 
@@ -389,7 +394,7 @@ public class Main implements Day {
 
     public Tile[][] success = null;
 
-    public void bruteForce(List<Point2> points, int index, Set<Set<Point2>> otherAreas, int allowedCombinations, Set<Point2> exits, int areas, Set<Point2> totalArea, Tile[][] grid) {
+    public void bruteForce(List<Point2> points, int index, Set<Set<Point2>> otherAreas, int allowedCombinations, Set<Point2> exits, int areas, Set<Point2> totalArea, Set<Map<Point2, Tile>> solutions, Tile[][] grid) {
         if (index >= points.size()) {
             Set<Point2> test = new HashSet<>(totalArea);
             if (!exits.isEmpty()) {
@@ -405,40 +410,45 @@ public class Main implements Day {
             if (!test.isEmpty()) {
                 return;
             }
-            if (exits.size() > 2 && areas < allowedCombinations) {
-                for (Set<Point2> otherArea : otherAreas) {
-                    Set<Point2> newTotalArea = new HashSet<>(totalArea);
-                    newTotalArea.addAll(otherArea);
-                    Set<Point2> newExits = new HashSet<>();
-                    Set<Set<Point2>> newOtherAreas = new HashSet<>(otherAreas);
-                    newOtherAreas.remove(otherArea);
-                    for (Point2 exit : exits) {
-                        ConnectResult connection = connectedTo(exit.x(), exit.y(), grid);
-                        if (!newTotalArea.containsAll(connection.exits)) {
-                            newExits.add(exit);
-                        }
-                    }
-                    Point2 p = otherArea.iterator().next();
-                    SearchResult search = countArea(p.x(), p.y(), grid);
-                    for (Point2 newExit : search.exits) {
-                        ConnectResult connection = connectedTo(newExit.x(), newExit.y(), grid);
-                        if (!newTotalArea.containsAll(connection.exits)) {
-                            newExits.add(newExit);
-                            for (Point2 exit : connection.exits) {
-                                if (!otherArea.contains(exit)) {
-                                    newOtherAreas.add(countArea(exit.x(), exit.y(), grid).area);
-                                }
-                            }
-                        }
-                    }
-                    bruteForce(new ArrayList<>(otherArea), 0, newOtherAreas, allowedCombinations, newExits, areas + 1, newTotalArea, grid);
-                    if (success != null) {
-                        return;
-                    }
-                }
-            } else if (exits.size() <= 2) {
-                success = grid;
+            Map<Point2, Tile> solution = new HashMap<>();
+            for (Point2 p : points) {
+                solution.put(p, grid[p.y()][p.x()]);
             }
+            solutions.add(solution);
+//            if (exits.size() > 2 && areas < allowedCombinations) {
+//                for (Set<Point2> otherArea : otherAreas) {
+//                    Set<Point2> newTotalArea = new HashSet<>(totalArea);
+//                    newTotalArea.addAll(otherArea);
+//                    Set<Point2> newExits = new HashSet<>();
+//                    Set<Set<Point2>> newOtherAreas = new HashSet<>(otherAreas);
+//                    newOtherAreas.remove(otherArea);
+//                    for (Point2 exit : exits) {
+//                        ConnectResult connection = connectedTo(exit.x(), exit.y(), grid);
+//                        if (!newTotalArea.containsAll(connection.exits)) {
+//                            newExits.add(exit);
+//                        }
+//                    }
+//                    Point2 p = otherArea.iterator().next();
+//                    SearchResult search = countArea(p.x(), p.y(), grid);
+//                    for (Point2 newExit : search.exits) {
+//                        ConnectResult connection = connectedTo(newExit.x(), newExit.y(), grid);
+//                        if (!newTotalArea.containsAll(connection.exits)) {
+//                            newExits.add(newExit);
+//                            for (Point2 exit : connection.exits) {
+//                                if (!otherArea.contains(exit)) {
+//                                    newOtherAreas.add(countArea(exit.x(), exit.y(), grid).area);
+//                                }
+//                            }
+//                        }
+//                    }
+//                    bruteForce(new ArrayList<>(otherArea), 0, newOtherAreas, allowedCombinations, newExits, areas + 1, newTotalArea, grid);
+//                    if (success != null) {
+//                        return;
+//                    }
+//                }
+//            if (exits.size() <= 2) {
+//                success = grid;
+//            }
             return;
         }
         Point2 p = points.get(index);
@@ -457,7 +467,7 @@ public class Main implements Day {
 
         if (!nabove && !nleft && !right && !down) {
             grid[y][x] = Tile.TOP_LEFT;
-            bruteForce(points, index + 1, otherAreas, allowedCombinations, exits, areas, totalArea, grid);
+            bruteForce(points, index + 1, otherAreas, allowedCombinations, exits, areas, totalArea, solutions, grid);
             if (success != null) {
                 return;
             }
@@ -465,7 +475,7 @@ public class Main implements Day {
 
         if (!nabove && !left && !nright && !down) {
             grid[y][x] = Tile.TOP_RIGHT;
-            bruteForce(points, index + 1, otherAreas, allowedCombinations, exits, areas, totalArea, grid);
+            bruteForce(points, index + 1, otherAreas, allowedCombinations, exits, areas, totalArea, solutions, grid);
             if (success != null) {
                 return;
             }
@@ -473,7 +483,7 @@ public class Main implements Day {
 
         if (!nabove && !left && !right && !ndown) {
             grid[y][x] = Tile.TOP_DOWN;
-            bruteForce(points, index + 1, otherAreas, allowedCombinations, exits, areas, totalArea, grid);
+            bruteForce(points, index + 1, otherAreas, allowedCombinations, exits, areas, totalArea, solutions, grid);
             if (success != null) {
                 return;
             }
@@ -481,7 +491,7 @@ public class Main implements Day {
 
         if (!above && !nleft && !nright && !down) {
             grid[y][x] = Tile.LEFT_RIGHT;
-            bruteForce(points, index + 1, otherAreas, allowedCombinations, exits, areas, totalArea, grid);
+            bruteForce(points, index + 1, otherAreas, allowedCombinations, exits, areas, totalArea, solutions, grid);
             if (success != null) {
                 return;
             }
@@ -489,7 +499,7 @@ public class Main implements Day {
 
         if (!above && !nleft && !right && !ndown) {
             grid[y][x] = Tile.LEFT_DOWN;
-            bruteForce(points, index + 1, otherAreas, allowedCombinations, exits, areas, totalArea, grid);
+            bruteForce(points, index + 1, otherAreas, allowedCombinations, exits, areas, totalArea, solutions, grid);
             if (success != null) {
                 return;
             }
@@ -497,7 +507,7 @@ public class Main implements Day {
 
         if (!above && !left && !nright && !ndown) {
             grid[y][x] = Tile.RIGHT_DOWN;
-            bruteForce(points, index + 1, otherAreas, allowedCombinations, exits, areas, totalArea, grid);
+            bruteForce(points, index + 1, otherAreas, allowedCombinations, exits, areas, totalArea, solutions, grid);
             if (success != null) {
                 return;
             }
