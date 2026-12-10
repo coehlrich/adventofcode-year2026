@@ -148,17 +148,18 @@ public class Main implements Day {
 //            Set<MoveResult> visit = new HashSet<>();
 //            visit.add();
             Object2IntMap<Set<Point2>> g = new Object2IntOpenHashMap<>();
-            PriorityQueue<MoveResult> queue = new PriorityQueue<>(Comparator.comparingInt(result -> g.getInt(result.positions) + result.distance));
+            PriorityQueue<MoveResult> queue = new PriorityQueue<>(Comparator.comparingInt(result -> result.moves.length() + result.distance));
             g.put(new HashSet<>(robots), 0);
-            Map<Set<Point2>, String> path = new HashMap<>();
-            path.put(new HashSet<>(robots), "");
-            queue.add(new MoveResult(new HashSet<>(robots), startDistance));
+            queue.add(new MoveResult(new HashSet<>(robots), startDistance, new StringBuilder()));
             while (!queue.isEmpty()) {
                 MoveResult current = queue.poll();
+                if (g.getInt(current.positions) < current.moves.length()) {
+                    continue;
+                }
                 if (current.positions.equals(safe)) {
                     part2Steps = g.getInt(current.positions);
                     System.out.println(g.getInt(current.positions));
-                    System.out.println(path.get(current.positions));
+                    System.out.println(current.moves);
                     break;
                 }
 
@@ -167,19 +168,15 @@ public class Main implements Day {
                 int score = g.getInt(current.positions);
                 for (char c : "URDL".toCharArray()) {
                     MoveResult next = switch (c) {
-                        case 'U' -> move(p, 0, -1, region, distanceToPath, current.distance, new StringBuilder(), 'U');
-                        case 'R' -> move(p, 1, 0, region, distanceToPath, current.distance, new StringBuilder(), 'R');
-                        case 'D' -> move(p, 0, 1, region, distanceToPath, current.distance, new StringBuilder(), 'D');
-                        case 'L' -> move(p, -1, 0, region, distanceToPath, current.distance, new StringBuilder(), 'L');
+                        case 'U' -> move(p, 0, -1, region, distanceToPath, current.distance, current.moves, 'U');
+                        case 'R' -> move(p, 1, 0, region, distanceToPath, current.distance, current.moves, 'R');
+                        case 'D' -> move(p, 0, 1, region, distanceToPath, current.distance, current.moves, 'D');
+                        case 'L' -> move(p, -1, 0, region, distanceToPath, current.distance, current.moves, 'L');
                         default -> throw new IllegalArgumentException("Unexpected value: " + c);
                     };
                     if (score + 1 < g.getOrDefault(next.positions, Integer.MAX_VALUE)) {
-                        boolean inQueue = g.containsKey(next.positions);
                         g.put(next.positions, score + 1);
-                        path.put(next.positions, path.get(current.positions) + c);
-                        if (!inQueue) {
-                            queue.add(next);
-                        }
+                        queue.add(next);
                     }
                 }
             }
@@ -293,10 +290,10 @@ public class Main implements Day {
 //        if (count > robots.size() / 2) {
 //            return null;
 //        }
-        return new MoveResult(result, maxDistance);
+        return new MoveResult(result, maxDistance, new StringBuilder(string).append(c));
     }
 
-    public record MoveResult(Set<Point2> positions, int distance) {
+    public record MoveResult(Set<Point2> positions, int distance, StringBuilder moves) {
     }
 
 }
