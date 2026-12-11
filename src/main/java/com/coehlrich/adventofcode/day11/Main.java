@@ -33,6 +33,8 @@ public class Main implements Day {
         LongSet part2 = new LongOpenHashSet();
         part2.add(2026);
         for (int i = lines.length - 1; i >= 0; i--) {
+            System.out.println("index: " + i);
+            System.out.println("size: " + part2.size());
             String[] split = lines[i].split(" ");
             long operand = split[3].equals("+") ? Long.parseLong(split[4]) : Long.parseLong(split[2]);
             long compare = split.length > 5 ? Long.parseLong(split[8]) : 0;
