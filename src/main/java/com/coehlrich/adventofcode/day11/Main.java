@@ -3,6 +3,9 @@ package com.coehlrich.adventofcode.day11;
 import com.coehlrich.adventofcode.Day;
 import com.coehlrich.adventofcode.Result;
 
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
+
 public class Main implements Day {
 
     @Override
@@ -27,7 +30,36 @@ public class Main implements Day {
             }
         }
 
-        return new Result(part1, 0);
+        LongSet part2 = new LongOpenHashSet();
+        part2.add(2026);
+        for (int i = lines.length - 1; i >= 0; i--) {
+            String[] split = lines[i].split(" ");
+            long operand = split[3].equals("+") ? Long.parseLong(split[4]) : Long.parseLong(split[2]);
+            long compare = split.length > 5 ? Long.parseLong(split[8]) : 0;
+            LongSet newPart2 = new LongOpenHashSet();
+            for (long v : part2) {
+                long nv = split[3].equals("+") ? v - operand : operand - v;
+                if (split.length <= 5) {
+                    newPart2.add(nv);
+                } else if (split[7].equals(">")) {
+                    if (nv > compare) {
+                        newPart2.add(nv);
+                    }
+                    if (v <= compare) {
+                        newPart2.add(v);
+                    }
+                } else if (split[7].equals("<")) {
+                    if (nv < compare) {
+                        newPart2.add(nv);
+                    }
+                    if (v >= compare) {
+                        newPart2.add(v);
+                    }
+                }
+            }
+            part2 = newPart2;
+        }
+        return new Result(part1, part2.size());
     }
     
 }
