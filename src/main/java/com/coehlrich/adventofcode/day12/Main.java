@@ -40,7 +40,7 @@ public class Main implements Day {
         for (String room : rooms) {
             String[] sections = room.split("\n\n");
             char r = sections[0].charAt(6);
-            System.out.println(r);
+//            System.out.println(r);
             recursive.put(r, room.split("\n\n")[1].lines().map(String::toCharArray).toArray(char[][]::new));
             mundane.put(r, room.split("\n\n")[2].lines().map(String::toCharArray).toArray(char[][]::new));
         }
@@ -100,8 +100,8 @@ public class Main implements Day {
             case LEFT -> LEFT;
         }, 0, d));
         char[][] map = recursive.get(room);
-        System.out.println(room);
-        System.out.println(d);
+//        System.out.println(room);
+//        System.out.println(d);
         while (!current.isEmpty()) {
             Set<State> next = new HashSet<>();
             for (State s : current) {
@@ -125,7 +125,7 @@ public class Main implements Day {
 //            System.out.println(next);
             current = next;
         }
-        System.out.println(result);
+//        System.out.println(result);
         cache.put(new StepsKey(room, depth, d), result);
         return result;
     }
